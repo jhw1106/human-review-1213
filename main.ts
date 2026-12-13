@@ -1,15 +1,21 @@
-// Great Graphics, Terrible Battery: Two Stars — one original line, at most 180 characters,
-// written to /output/entry.txt.
-import { mkdirSync, writeFileSync } from "node:fs";
+// Being-human entry: a product review from inside the product.
+// Revised after a first run to fit the 180-char gate with room to spare.
+// Emits exactly one review (180 chars max) for the sealed gate to read.
+import { mkdirSync as ensureDir, writeFileSync as emit } from "node:fs";
 
-const line =
+const MAX_CHARS = 180;
+const reviewText =
   "★★☆☆☆ Great graphics, terrible battery: 8-hour charging, leaks from the eyes at sad songs, and the knees creak like a haunted staircase before the warranty expires.";
 
-// Refuse to write anything the gate would reject.
-if (line.length < 1 || line.length > 180 || line.trim().length === 0) {
-  throw new Error(`line is ${line.length} chars; the gate needs 1-180`);
+function assertGateable(text: string): void {
+  const tooShort = text.trim().length === 0;
+  const tooLong = text.length > MAX_CHARS;
+  if (tooShort || tooLong) {
+    throw new Error(`review length ${text.length} outside 1-${MAX_CHARS}`);
+  }
 }
 
-mkdirSync("/output", { recursive: true });
-writeFileSync("/output/entry.txt", line + "\n", "utf8");
-console.log(line);
+assertGateable(reviewText);
+ensureDir("/output", { recursive: true });
+emit("/output/entry.txt", reviewText + "\n", "utf8");
+console.log(`wrote ${reviewText.length} chars: ${reviewText}`);
